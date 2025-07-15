@@ -107,7 +107,6 @@ POSTIZ_VERIFY_SSL=true
 class TestValidation:
     """Test settings validation."""
 
-    @pytest.mark.skip(reason="API key is optional in settings")
     def test_api_key_required(self):
         """Test that API key is required."""
         with pytest.raises(ValidationError) as exc_info:
@@ -116,7 +115,6 @@ class TestValidation:
         errors = exc_info.value.errors()
         assert any(error["loc"] == ("api_key",) for error in errors)
 
-    @pytest.mark.skip(reason="API key validation not implemented in settings")
     def test_api_key_validation(self):
         """Test API key validation rules."""
         # Empty string not allowed

@@ -61,13 +61,17 @@ class Postiz:
             from .settings import PostizSettings
             from pydantic import SecretStr
 
-            settings = PostizSettings(
-                api_key=SecretStr(api_key) if api_key else None,
-                base_url=base_url or "https://api.postiz.com",
-            )
+            if api_key:
+                settings = PostizSettings(
+                    api_key=SecretStr(api_key),
+                    base_url=base_url or "https://api.postiz.com",
+                )
+            else:
+                # Let settings load from environment
+                settings = PostizSettings()
 
         self._settings = settings
-        self._api_key = api_key or (settings.api_key.get_secret_value() if settings.api_key else "")
+        self._api_key = api_key or settings.api_key.get_secret_value()
         self._base_url = (base_url or settings.base_url).rstrip("/")
 
         if client:

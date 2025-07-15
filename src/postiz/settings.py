@@ -26,15 +26,33 @@ class PostizSettings(BaseSettings):
     )
 
     # API Configuration
-    api_key: SecretStr | None = Field(
-        default=None,
+    api_key: SecretStr = Field(
+        ...,
         description="API key for authentication with Postiz API",
     )
 
+    @field_validator("api_key", mode="before")
+    @classmethod
+    def validate_api_key(cls, v: Any) -> Any:
+        """Validate API key format."""
+        if isinstance(v, SecretStr):
+            v = v.get_secret_value()
+        
+        if not v or not isinstance(v, str):
+            raise ValueError("API key is required")
+        
+        # Strip whitespace
+        v = v.strip()
+        
+        if not v:
+            raise ValueError("API key cannot be empty or whitespace only")
+        
+        return v
+
     @field_serializer("api_key", mode="plain")
-    def serialize_api_key(self, value: SecretStr | None) -> str | None:
+    def serialize_api_key(self, value: SecretStr) -> str:
         """Serialize API key for JSON output."""
-        return value.get_secret_value() if value else None
+        return value.get_secret_value()
 
     base_url: str = Field(
         default="https://api.postiz.com",
@@ -275,8 +293,7 @@ class PostizSettings(BaseSettings):
             "Content-Type": "application/json",
         }
 
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key.get_secret_value()}"
+        headers["Authorization"] = f"Bearer {self.api_key.get_secret_value()}"
 
         # Add custom headers
         headers.update(self.custom_headers)
@@ -311,18 +328,18 @@ class PostizSettings(BaseSettings):
 
 
 # Create a default settings instance
-settings = PostizSettings()
+# Removed default settings instance to avoid requiring API key at import time
 
 
 # Convenience function to get settings
 def get_settings() -> PostizSettings:
-    """Get the current settings instance.
+    """Get the current settings instance from environment variables.
 
     Returns:
         PostizSettings instance
 
     """
-    return settings
+    return PostizSettings()
 
 
 # Function to override settings for testing
@@ -339,4 +356,4 @@ def override_settings(**kwargs) -> PostizSettings:
     return PostizSettings(**kwargs)
 
 
-settings = PostizSettings()
+# Removed default settings instance to avoid requiring API key at import time
