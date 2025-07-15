@@ -1,0 +1,13 @@
+_commit: 000e2d6
+_src_path: gh:kivo360/faststrate
+author_email: kevin@geodexes.com
+author_name: Kevin Hill
+project_description: SDK for Postiz the Buffer Replacement
+project_name: Postiz Python SDK
+project_type: package
+project_url: https://github.com/kivo360/postiz_py
+python_version: '3.11'
+typing: optional
+with_conventional_commits: true
+with_rust_extensions: false
+with_typer_cli: false
